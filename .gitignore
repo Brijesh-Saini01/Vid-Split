@@ -2,14 +2,25 @@
 
 # dependencies
 /node_modules
+/.next
+/.next-dev
+/.npm-cache
 /.pnp
 .pnp.js
 
 # testing
 /coverage
 
+# local fallback database
+/.data
+
 # production
 /build
+/out
+/public/downloads/*
+!/public/downloads/.gitkeep
+/upload/*
+!/upload/.gitkeep
 
 # misc
 .DS_Store

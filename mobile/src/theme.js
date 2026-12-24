@@ -1,0 +1,117 @@
+export const MOBILE_THEMES = [
+  {
+    id: "light",
+    label: "Daylight",
+    isDark: false,
+    bg: "#f6fbff",
+    surface: "#ffffff",
+    surfaceElevated: "#eff6ff",
+    surfaceDarkCard: "#0f172a",
+    border: "#e2e8f0",
+    text: "#0b1220",
+    muted: "#475569",
+    subtle: "#64748b",
+    inputBg: "#ffffff",
+    aqua: "#18b7a5",
+    gold: "#f6b95b",
+  },
+  {
+    id: "dark",
+    label: "Midnight",
+    isDark: true,
+    bg: "#070d1a",
+    surface: "#0f172a",
+    surfaceElevated: "#15213a",
+    surfaceDarkCard: "#0b1326",
+    border: "rgba(255,255,255,0.12)",
+    text: "#ffffff",
+    muted: "#cbd5e1",
+    subtle: "#94a3b8",
+    inputBg: "#0b1325",
+    aqua: "#18b7a5",
+    gold: "#f6b95b",
+  },
+  {
+    id: "ocean",
+    label: "Ocean",
+    isDark: true,
+    bg: "#040f1e",
+    surface: "#0a1b33",
+    surfaceElevated: "#102746",
+    surfaceDarkCard: "#071529",
+    border: "rgba(56,189,248,0.22)",
+    text: "#f0f9ff",
+    muted: "#bae6fd",
+    subtle: "#7dd3fc",
+    inputBg: "#061529",
+    aqua: "#38bdf8",
+    gold: "#22d3ee",
+  },
+  {
+    id: "violet",
+    label: "Violet",
+    isDark: true,
+    bg: "#0d071b",
+    surface: "#170e2e",
+    surfaceElevated: "#221544",
+    surfaceDarkCard: "#120a24",
+    border: "rgba(167,139,250,0.25)",
+    text: "#faf5ff",
+    muted: "#ddd6fe",
+    subtle: "#c4b5fd",
+    inputBg: "#110924",
+    aqua: "#a78bfa",
+    gold: "#f472b6",
+  },
+  {
+    id: "sunset",
+    label: "Sunset",
+    isDark: true,
+    bg: "#150a0e",
+    surface: "#231117",
+    surfaceElevated: "#331821",
+    surfaceDarkCard: "#1c0d12",
+    border: "rgba(251,146,60,0.25)",
+    text: "#fff7ed",
+    muted: "#fed7aa",
+    subtle: "#fdba74",
+    inputBg: "#1b0c11",
+    aqua: "#fb923c",
+    gold: "#facc15",
+  },
+  {
+    id: "emerald",
+    label: "Emerald",
+    isDark: true,
+    bg: "#04140f",
+    surface: "#0a2219",
+    surfaceElevated: "#103226",
+    surfaceDarkCard: "#061a13",
+    border: "rgba(52,211,153,0.24)",
+    text: "#ecfdf5",
+    muted: "#a7f3d0",
+    subtle: "#6ee7b7",
+    inputBg: "#061812",
+    aqua: "#34d399",
+    gold: "#a3e635",
+  },
+];
+
+function hexToRgba(hex, alpha) {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+export function getTheme(mode = "dark") {
+  const found = MOBILE_THEMES.find((item) => item.id === mode) || MOBILE_THEMES[1];
+  return {
+    ...found,
+    danger: "#ef4444",
+    dangerBg: found.isDark ? "rgba(239,68,68,0.18)" : "rgba(239,68,68,0.1)",
+    successBg: hexToRgba(found.aqua, found.isDark ? 0.18 : 0.13),
+    goldBg: hexToRgba(found.gold, found.isDark ? 0.18 : 0.14),
+  };
+}

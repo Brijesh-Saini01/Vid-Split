@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "VidSplit",
+    "slug": "vidsplit-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "scheme": "vidsplit",
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0b1220"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vidsplit.mobile"
+    },
+    "android": {
+      "package": "com.vidsplit.mobile",
+      "versionCode": 2,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0b1220"
+      }
+    },
+    "plugins": [
+      "expo-document-picker",
+      "expo-asset",
+      "expo-font"
+    ],
+    "extra": {
+      "videoApiUrl": "https://vidsplit-d0rp.onrender.com",
+      "videoWsUrl": "wss://vidsplit-d0rp.onrender.com",
+      "authApiUrl": "",
+      "eas": {
+        "projectId": "e69eafe4-5790-446d-b68a-0c4155ea6856"
+      }
+    }
+  }
+}
