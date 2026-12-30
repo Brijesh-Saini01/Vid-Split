@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { supportEmail } from "../lib/siteData";
 
 const APP_ROUTES = ["/dashboard", "/splitter", "/downloader", "/profile"];
 
@@ -68,7 +69,7 @@ export default function Footer() {
         </div>
         <div>
           <h3 className="font-black">Support</h3>
-          <p className="muted mt-3">support@vidsplit.app</p>
+          <p className="muted mt-3 break-all">{supportEmail}</p>
           <p className="muted">Prepared for Node, MongoDB, and JWT workflows.</p>
         </div>
       </div>

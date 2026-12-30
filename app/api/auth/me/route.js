@@ -13,7 +13,7 @@ import User from "../../../../models/User";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function serializeUser(user) {
+function serializeUser(user, hasPasswordOverride) {
   return {
     id: user._id,
     name: user.name,
@@ -25,7 +25,10 @@ function serializeUser(user) {
     role: user.role || "user",
     authProvider: user.authProvider || "local",
     avatar: user.avatar || "",
-    hasPassword: Boolean(user.passwordHash),
+    hasPassword:
+      typeof hasPasswordOverride === "boolean"
+        ? hasPasswordOverride
+        : Boolean(user.passwordHash),
     createdAt: user.createdAt || null,
     settings: {
       defaultClipDuration: user.settings?.defaultClipDuration ?? 30,
@@ -41,8 +44,17 @@ export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ user: null }, { status: 401 });
 
+  let hasPassword = false;
+  try {
+    await connectDB();
+    const authRecord = await User.findById(user._id).select("+passwordHash").lean();
+    hasPassword = Boolean(authRecord?.passwordHash);
+  } catch {
+    hasPassword = Boolean(user.passwordHash);
+  }
+
   return NextResponse.json(
-    { user: serializeUser(user) },
+    { user: serializeUser(user, hasPassword) },
     { headers: { "Cache-Control": "private, no-store" } }
   );
 }

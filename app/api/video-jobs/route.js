@@ -53,8 +53,14 @@ export async function POST(request) {
   const { error, user } = await requireUser();
   if (error) return error;
 
+  let body;
   try {
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ message: "Invalid JSON request body" }, { status: 400 });
+  }
+
+  try {
     const { error: validationError, value } = validateVideoJob(body);
     if (validationError) return NextResponse.json({ message: validationError }, { status: 400 });
 

@@ -31,6 +31,14 @@ export default function SplitterClient() {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
   const historyScrollRef = useRef(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const estimatedClips = useMemo(() => {
     const totalSeconds = Number(videoLengthMinutes || 0) * 60;
@@ -164,8 +172,9 @@ export default function SplitterClient() {
 
   const waitForTask = async (taskId) => {
     let transientFailures = 0;
-    while (true) {
+    while (mountedRef.current) {
       await new Promise((resolve) => setTimeout(resolve, 300));
+      if (!mountedRef.current) return null;
       let res;
       let data = {};
       try {
@@ -449,6 +458,7 @@ export default function SplitterClient() {
     let completedTask;
     try {
       completedTask = await runSplit();
+      if (!completedTask) return;
     } catch (err) {
       setLiveTask(null);
       setError(err.message || "Video split failed.");

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import FallbackState from "./FallbackState";
 import SkeletonCard from "./SkeletonCard";
 import Toast from "./Toast";
@@ -96,6 +96,14 @@ export default function DownloaderClient() {
   const [isClearingHistory, setIsClearingHistory] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [lastDownload, setLastDownload] = useState(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const selectedPlatform = useMemo(
     () => platforms.find((item) => item.id === platform) || platforms[0],
@@ -304,11 +312,18 @@ export default function DownloaderClient() {
       setProgressText("Ready to download");
       setStatus("Media info loaded. Choose quality and format.");
       setToast({ type: "success", message: "Media info loaded." });
-    } catch {
+    } catch (err) {
+      const isTimeout = err?.name === "AbortError";
       setProgress(0);
-      setProgressText("Request timed out");
-      setError("Media info request timed out. Check the URL or try again.");
-      setToast({ type: "error", message: "Media info request timed out." });
+      setProgressText(isTimeout ? "Request timed out" : "Request failed");
+      const message = isTimeout
+        ? "Media info request timed out. Check the URL or try again."
+        : "Could not reach the server to fetch media info. Please try again.";
+      setError(message);
+      setToast({
+        type: "error",
+        message: isTimeout ? "Media info request timed out." : "Media info request failed.",
+      });
     } finally {
       setIsLoadingInfo(false);
     }
@@ -389,8 +404,9 @@ export default function DownloaderClient() {
 
       if (currentDoc?._id && (currentDoc.status === "processing" || currentDoc.status === "queued")) {
         let failures = 0;
-        while (true) {
+        while (mountedRef.current) {
           await new Promise((resolve) => setTimeout(resolve, 750));
+          if (!mountedRef.current) return;
           try {
             const pollRes = await fetch(
               `/api/history?id=${encodeURIComponent(currentDoc._id)}&ts=${Date.now()}`,

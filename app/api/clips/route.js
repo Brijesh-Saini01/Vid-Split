@@ -3,6 +3,9 @@ import { connectDB } from "../../../lib/db";
 import { requireUser } from "../../../lib/auth";
 import Clip from "../../../models/Clip";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const { error, user } = await requireUser();
   if (error) return error;
@@ -13,5 +16,12 @@ export async function GET() {
     .populate("videoJob", "title sourceType status createdAt")
     .lean();
 
-  return NextResponse.json({ clips });
+  return NextResponse.json(
+    { clips },
+    {
+      headers: {
+        "Cache-Control": "private, no-store, no-cache, must-revalidate",
+      },
+    }
+  );
 }
