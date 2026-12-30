@@ -41,6 +41,23 @@ const userSchema = new mongoose.Schema(
       default: "",
       select: false,
     },
+    resetPasswordToken: {
+      type: String,
+      default: undefined,
+      select: false,
+      index: true,
+      sparse: true,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: undefined,
+      select: false,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
     authProvider: {
       type: String,
       enum: ["local", "google", "facebook"],
@@ -100,7 +117,7 @@ const UserModel = mongoose.models.User || mongoose.model("User", userSchema);
 
 export default withLocalFallback(UserModel, {
   collection: "users",
-  hiddenFields: ["passwordHash"],
+  hiddenFields: ["passwordHash", "resetPasswordToken", "resetPasswordExpires", "tokenVersion"],
   uniqueFields: ["email"],
   applyDefaults: (doc) => ({
     ...doc,

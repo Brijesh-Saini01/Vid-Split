@@ -18,7 +18,7 @@ export async function POST(request) {
     if (error) return NextResponse.json({ message: error }, { status: 400 });
 
     await connectDB();
-    const user = await User.findOne({ email: value.email }).select("+passwordHash");
+    const user = await User.findOne({ email: value.email }).select("+passwordHash +tokenVersion");
     if (!user) return NextResponse.json({ message: "Invalid email or password" }, { status: 401 });
 
     if (!user.passwordHash) {

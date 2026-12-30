@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -215,9 +216,11 @@ export default function AuthForm({ mode }) {
         </div>
       </label>
       {!isRegister && (
-        <a className="text-sm font-bold text-aqua" href="mailto:support@vidsplit.app">
-          Forgot password?
-        </a>
+        <div className="flex justify-end">
+          <Link className="text-sm font-bold text-aqua transition hover:underline" href="/forgot-password">
+            Forgot Password?
+          </Link>
+        </div>
       )}
       <button className="btn btn-primary" type="submit" disabled={isSubmitting || Boolean(oauthRedirecting)}>
         {isSubmitting ? "Please wait..." : isRegister ? "Create account" : "Login"}

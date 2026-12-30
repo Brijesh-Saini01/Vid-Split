@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import { connectDB } from "../../../lib/db";
+import {
+  createGmailTransporter,
+  escapeHtml,
+  getGmailConfig,
+  sanitizeSmtpErrorMessage,
+} from "../../../lib/mail";
+import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
 import { hasHeaderControlChars, validateContact } from "../../../lib/validators";
 import ContactMessage from "../../../models/ContactMessage";
 
@@ -10,91 +16,14 @@ export const dynamic = "force-dynamic";
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 
-const PLACEHOLDER_VALUES = new Set(["YOUR_GMAIL_APP_PASSWORD", "YOUR_GMAIL_ADDRESS"]);
-const EMAIL_FORMAT_REGEX = /^[^\s@<>()[\]\\,;:\s"]+@[^\s@<>()[\]\\,;:\s"]+\.[^\s@<>()[\]\\,;:\s"]{2,}$/;
-
-const globalRateStore = globalThis;
-if (!globalRateStore.__vidsplitContactRateLimit) {
-  globalRateStore.__vidsplitContactRateLimit = new Map();
-}
-
-function getClientIp(request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0].trim();
-    if (first) return first;
-  }
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
-}
-
-function checkRateLimit(clientKey) {
-  const store = globalRateStore.__vidsplitContactRateLimit;
-  const now = Date.now();
-
-  if (store.size > 500) {
-    for (const [key, timestamps] of store.entries()) {
-      const active = timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-      if (active.length === 0) store.delete(key);
-      else store.set(key, active);
-    }
-  }
-
-  const recent = (store.get(clientKey) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
-    const retryAfterSeconds = Math.max(
-      1,
-      Math.ceil((RATE_LIMIT_WINDOW_MS - (now - recent[0])) / 1000)
-    );
-    return { allowed: false, retryAfterSeconds };
-  }
-
-  recent.push(now);
-  store.set(clientKey, recent);
-  return { allowed: true, retryAfterSeconds: 0 };
-}
-
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function isConfiguredValue(value) {
-  const trimmed = String(value || "").trim();
-  return Boolean(trimmed) && !PLACEHOLDER_VALUES.has(trimmed);
-}
-
-function getGmailConfig() {
-  const user = (process.env.GMAIL_USER || "").trim();
-  const appPassword = (process.env.GMAIL_APP_PASSWORD || "").trim();
-  const recipientEmail = (process.env.CONTACT_EMAIL || "").trim();
-
-  const missing = [];
-  if (!isConfiguredValue(user) || !EMAIL_FORMAT_REGEX.test(user)) {
-    missing.push("GMAIL_USER");
-  }
-  if (!isConfiguredValue(appPassword)) {
-    missing.push("GMAIL_APP_PASSWORD");
-  }
-  if (!isConfiguredValue(recipientEmail) || !EMAIL_FORMAT_REGEX.test(recipientEmail)) {
-    missing.push("CONTACT_EMAIL");
-  }
-
-  return {
-    configured: missing.length === 0,
-    missing,
-    user,
-    appPassword,
-    recipientEmail,
-  };
-}
-
 export async function POST(request) {
   const clientIp = getClientIp(request);
-  const limit = checkRateLimit(clientIp);
+  const limit = checkRateLimit({
+    namespace: "contact",
+    key: clientIp,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX_REQUESTS,
+  });
   if (!limit.allowed) {
     return NextResponse.json(
       {
@@ -185,18 +114,7 @@ export async function POST(request) {
   ].join("\n");
 
   try {
-    const transporter = nodemailer.createTransport({
-      host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
-      auth: {
-        user: gmail.user,
-        pass: gmail.appPassword,
-      },
-      connectionTimeout: 15000,
-      greetingTimeout: 15000,
-      socketTimeout: 20000,
-    });
+    const transporter = createGmailTransporter(gmail);
 
     const info = await transporter.sendMail({
       from: {
@@ -242,8 +160,7 @@ export async function POST(request) {
     );
   } catch (err) {
     const errCode = err?.code || "";
-    const errMsg = String(err?.message || "SMTP delivery failed.");
-    console.error("[VidSplit Contact] Gmail SMTP error:", errCode, errMsg);
+    console.error("[VidSplit Contact] Gmail SMTP error:", errCode, sanitizeSmtpErrorMessage(err));
 
     const isAuthError = err?.responseCode === 535 || errCode === "EAUTH";
     const status = isAuthError

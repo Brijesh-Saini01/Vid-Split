@@ -67,7 +67,7 @@ async function handleProfileUpdate(request) {
     }
 
     await connectDB();
-    const user = await User.findById(currentUser._id).select("+passwordHash");
+    const user = await User.findById(currentUser._id).select("+passwordHash +tokenVersion");
     if (!user) {
       return NextResponse.json({ message: "User account not found" }, { status: 404 });
     }
