@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { applyWebTheme, WEB_THEMES } from "../lib/themes";
+import { trackLogout } from "../lib/analytics";
 
 const guestLinks = [
   { href: "/", label: "Home" },
@@ -63,14 +64,20 @@ export default function Navbar() {
   }, []);
 
   const logout = async () => {
-    await fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-    });
-    setUser(null);
-    setOpen(false);
-    router.push("/login");
-    router.refresh();
+    try {
+      const res = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (res.ok) {
+        trackLogout();
+      }
+    } finally {
+      setUser(null);
+      setOpen(false);
+      router.push("/login");
+      router.refresh();
+    }
   };
 
   const selectTheme = (themeId) => {

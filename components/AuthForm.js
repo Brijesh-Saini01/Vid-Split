@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { trackLogin, trackSignUp } from "../lib/analytics";
 
 async function parseJsonSafely(res) {
   const text = await res.text();
@@ -116,6 +117,12 @@ export default function AuthForm({ mode }) {
         const message = data.message || "Authentication failed";
         setError(data.detail && res.status >= 500 ? `${message} (${data.detail})` : message);
         return;
+      }
+
+      if (isRegister) {
+        trackSignUp("email");
+      } else {
+        trackLogin("email");
       }
 
       router.refresh();

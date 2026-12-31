@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import SequenceReelCard, { sortClipsInSequence } from "./SequenceReelCard";
+import { trackVideoSplit, trackVideoUpload } from "../lib/analytics";
 
 const modes = [
   { id: "upload", label: "Upload", hint: "Drag a video file" },
@@ -367,6 +368,11 @@ export default function SplitterClient() {
       if (!completeRes.ok) {
         throw new Error(completeData.message || "Could not start video split.");
       }
+      const extMatch = /\.([a-z0-9]+)$/i.exec(file.name || "");
+      trackVideoUpload({
+        fileExtension: extMatch ? extMatch[1] : "",
+        fileSizeBytes: file.size,
+      });
       return completeData;
     } catch (err) {
       fetch(`/api/splitter/upload?uploadId=${encodeURIComponent(uploadId)}`, {
@@ -474,6 +480,12 @@ export default function SplitterClient() {
       duration: clip.duration || chunkDuration,
       sizeBytes: clip.sizeBytes,
     }));
+
+    trackVideoSplit({
+      sourceType: mode,
+      clipDuration: chunkDuration,
+      clipCount: generatedClips.length,
+    });
 
     const res = await fetch("/api/video-jobs", {
       method: "POST",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackContactSubmit } from "../lib/analytics";
 
 export default function ContactForm() {
   const [values, setValues] = useState({
@@ -69,6 +70,7 @@ export default function ContactForm() {
         return;
       }
 
+      trackContactSubmit();
       setStatus(data.message || "Your message has been sent successfully.");
       setValues({ name: "", email: "", subject: "", message: "", website: "" });
     } catch {

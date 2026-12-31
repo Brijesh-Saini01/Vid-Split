@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import FallbackState from "./FallbackState";
 import SkeletonCard from "./SkeletonCard";
 import Toast from "./Toast";
+import { trackYouTubeDownload } from "../lib/analytics";
 
 const platforms = [
   {
@@ -442,6 +443,15 @@ export default function DownloaderClient() {
         setToast({ type: "error", message: errMsg });
         loadHistory({ silent: true });
         return;
+      }
+
+      if (platform === "youtube" && currentDoc?.status === "completed") {
+        trackYouTubeDownload({
+          format,
+          quality,
+          isPlaylist: Boolean(mediaInfo?.isPlaylist),
+          itemCount: currentDoc?.completedItems || currentDoc?.files?.length || 1,
+        });
       }
 
       setProgress(100);

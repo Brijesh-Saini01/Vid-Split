@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { getPasswordStrengthChecks, validatePasswordStrength } from "../lib/validators";
+import { trackPasswordReset } from "../lib/analytics";
 
 const TOKEN_FORMAT_REGEX = /^[a-f0-9]{64}$/i;
 
@@ -116,6 +117,7 @@ export default function ResetPasswordForm({ initialToken = "" }) {
         return;
       }
 
+      trackPasswordReset();
       setIsSuccess(true);
       setPassword("");
       setConfirmPassword("");

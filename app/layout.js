@@ -1,5 +1,6 @@
 import "./globals.css";
 import Footer from "../components/Footer";
+import GoogleAnalytics from "../components/GoogleAnalytics";
 import Navbar from "../components/Navbar";
 import ScrollToTop from "../components/ScrollToTop";
 import ThemeProvider from "../components/ThemeProvider";
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
+        <GoogleAnalytics />
         <ThemeProvider>
           <Navbar />
           {children}
